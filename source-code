@@ -1,0 +1,101 @@
+-- =========================================================================
+-- PROJECT REPORT: Design and Implementation of a Ticketing-System
+-- FILE: schema.sql
+-- DESCRIPTION: Database creation, table schemas, and data population scripts.
+-- =========================================================================
+
+-- -------------------------------------------------------------------------
+-- 1. DATABASE INITIALIZATION
+-- -------------------------------------------------------------------------
+CREATE DATABASE IF NOT EXISTS ticketingSystem;
+USE ticketingSystem;
+
+-- -------------------------------------------------------------------------
+-- 2. TABLE CREATION & REFERENTIAL INTEGRITY CONSTRAINTS
+-- -------------------------------------------------------------------------
+
+-- Drop tables if they already exist to avoid conflicts during deployment
+DROP TABLE IF EXISTS tickets;
+DROP TABLE IF EXISTS agents;
+DROP TABLE IF EXISTS client;
+
+-- [Point 4.2] Client Table Structure
+CREATE TABLE client (
+    c_id INT AUTO_INCREMENT PRIMARY KEY,
+    c_name VARCHAR(100) NOT NULL,
+    issue_date DATETIME DEFAULT CURRENT_TIMESTAMP,
+    email VARCHAR(150) UNIQUE NOT NULL
+);
+
+-- [Point 4.4] Agents Table Structure
+CREATE TABLE agents (
+    a_id INT AUTO_INCREMENT PRIMARY KEY,
+    a_name VARCHAR(100) NOT NULL,
+    a_email VARCHAR(150) UNIQUE NOT NULL,
+    a_specialization VARCHAR(100)
+);
+
+-- [Point 4.6] Tickets Table Structure
+CREATE TABLE tickets (
+    t_id INT AUTO_INCREMENT PRIMARY KEY,
+    c_id INT,
+    a_id INT,
+    issue_status VARCHAR(50) DEFAULT 'Open' NOT NULL,
+    FOREIGN KEY (c_id) REFERENCES client(c_id) ON DELETE CASCADE,
+    FOREIGN KEY (a_id) REFERENCES agents(a_id) ON DELETE SET NULL
+);
+
+-- -------------------------------------------------------------------------
+-- 3. DATA INSERTION DUMP
+-- -------------------------------------------------------------------------
+
+-- [Point 4.1] Populate Client Table Data
+INSERT INTO client (c_name, email) VALUES
+('Alice Smith', 'alice@example.com'),
+('Bob Jones', 'bob@example.com'),
+('Charlie Brown', 'charlie@example.com'),
+('David Miller', 'david@example.com'),
+('Emma Watson', 'emma@example.com'),
+('Frank Castle', 'frank@example.com'),
+('Grace Hopper', 'grace@example.com'),
+('Henry Cavill', 'henry@example.com'),
+('Ivy League', 'ivy@example.com'),
+('Jack Sparrow', 'jack@example.com');
+
+-- [Point 4.3] Populate Agents Table Data
+INSERT INTO agents (a_name, a_email, a_specialization) VALUES
+('Agent John', 'john@tickethelp.com', 'Network Billing'),
+('Agent Sarah', 'sarah@tickethelp.com', 'Software Bugs'),
+('Agent Mike', 'mike@tickethelp.com', 'Hardware Support'),
+('Agent Elena', 'elena@tickethelp.com', 'Account Access'),
+('Agent David', 'david.a@tickethelp.com', 'Cloud Services');
+
+-- [Point 4.5] Populate Tickets Table Data
+INSERT INTO tickets (c_id, a_id, issue_status) VALUES
+(1, 2, 'Open'),
+(2, 1, 'In Progress'),
+(3, 3, 'Resolved'),
+(4, 4, 'Open'),
+(5, 5, 'In Progress'),
+(6, 2, 'Resolved'),
+(7, 1, 'Open'),
+(8, 3, 'In Progress'),
+(9, 4, 'Resolved'),
+(10, 5, 'Open'),
+(1, 3, 'In Progress'),
+(3, 2, 'Open'),
+(5, 1, 'Resolved'),
+(7, 4, 'In Progress'),
+(9, 5, 'Open');
+
+-- -------------------------------------------------------------------------
+-- 4. VERIFICATION QUERIES
+-- -------------------------------------------------------------------------
+SELECT 'CLIENT TABLE DATA' AS 'Verification Log';
+SELECT * FROM client;
+
+SELECT 'AGENTS TABLE DATA' AS 'Verification Log';
+SELECT * FROM agents;
+
+SELECT 'TICKETS TABLE DATA' AS 'Verification Log';
+SELECT * FROM tickets;
